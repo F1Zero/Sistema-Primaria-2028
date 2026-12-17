@@ -18,10 +18,11 @@ body{font-family:'Segoe UI',system-ui,Arial,sans-serif;color:var(--ink);backgrou
 .btn:hover{background:#f3e9ee}
 .btn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)}
 .btn.ghost:hover{background:rgba(255,255,255,.12)}
-.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;padding:12px 14px;background:#fff;border-bottom:1px solid var(--line)}
-.fld{display:flex;flex-direction:column;gap:3px}
-.fld label{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.3px}
-.fld select,.fld input{border:1px solid var(--line);border-radius:7px;padding:7px 9px;font-size:13px;min-width:170px;background:#fff}
+.filters{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:10px 12px;background:#fff;border-bottom:1px solid var(--line)}
+.fldrow{display:flex;flex-wrap:nowrap;gap:8px;align-items:flex-end;flex:1 1 100%}
+.fld{display:flex;flex-direction:column;gap:3px;flex:1 1 0;min-width:0}
+.fld label{font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fld select,.fld input{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:7px;padding:6px 7px;font-size:12px;min-width:0;background:#fff}
 .count{margin-left:auto;font-size:13px;color:var(--muted)}
 .count b{color:var(--guinda);font-size:16px}
 .wrap{padding:12px 14px 60px}
@@ -98,7 +99,7 @@ td.gxg input.tin{font-family:ui-monospace,Consolas,monospace;font-size:11.5px}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:9px;font-size:13px;z-index:90;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 .save-badge{font-size:11.5px;color:#f2d9a6}
-@media(max-width:560px){.grid{grid-template-columns:1fr}.fld select,.fld input{min-width:140px}}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.fldrow{gap:5px}.fld label{font-size:8.5px;letter-spacing:0}.fld select,.fld input{padding:5px 4px;font-size:11px;border-radius:5px}.count{width:100%;margin-left:0;text-align:right}}
 </style>
 </head>
 <body>
@@ -113,13 +114,15 @@ td.gxg input.tin{font-family:ui-monospace,Consolas,monospace;font-size:11.5px}
 </div>
 
 <div class="filters">
-  <div class="fld"><label>Municipio</label><select id="fMuni"></select></div>
-  <div class="fld"><label>Localidad</label><select id="fLoc"></select></div>
-  <div class="fld"><label>Asentamiento</label><select id="fAsent"></select></div>
-  <div class="fld"><label>Control</label><select id="fControl"></select></div>
-  <div class="fld"><label>Sostenimiento</label><select id="fSostex"></select></div>
-  <div class="fld"><label>Modalidad</label><select id="fModalidad"></select></div>
-  <div class="fld"><label>Buscar (CCT / nombre)</label><input id="fTxt" placeholder="Escribe para buscar…"></div>
+  <div class="fldrow">
+    <div class="fld"><label>Municipio</label><select id="fMuni"></select></div>
+    <div class="fld"><label>Localidad</label><select id="fLoc"></select></div>
+    <div class="fld"><label>Asentamiento</label><select id="fAsent"></select></div>
+    <div class="fld"><label>Control</label><select id="fControl"></select></div>
+    <div class="fld"><label>Sostenimiento</label><select id="fSostex"></select></div>
+    <div class="fld"><label>Modalidad</label><select id="fModalidad"></select></div>
+    <div class="fld"><label>Buscar (CCT / nombre)</label><input id="fTxt" placeholder="Escribe para buscar…"></div>
+  </div>
   <button class="btn" id="btnDlFilt" style="display:none">⬇ Descargar filtrados</button>
   <div class="count"><b id="cNum">0</b> escuelas</div>
 </div>
