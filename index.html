@@ -118,7 +118,6 @@ td.gxg input.tin{font-family:ui-monospace,Consolas,monospace;font-size:11.5px}
     <div class="fld"><label>Municipio</label><select id="fMuni"></select></div>
     <div class="fld"><label>Localidad</label><select id="fLoc"></select></div>
     <div class="fld"><label>Asentamiento</label><select id="fAsent"></select></div>
-    <div class="fld"><label>Control</label><select id="fControl"></select></div>
     <div class="fld"><label>Sostenimiento</label><select id="fSostex"></select></div>
     <div class="fld"><label>Modalidad</label><select id="fModalidad"></select></div>
     <div class="fld"><label>Buscar (CCT / nombre)</label><input id="fTxt" placeholder="Escribe para buscar…"></div>
@@ -217,19 +216,17 @@ function rebuildFilters(){
   var cur=document.getElementById('fAsent').value;
   fillSelect(document.getElementById('fAsent'), uniq(r=>val(r,K_asent),base2),'Todos');
   document.getElementById('fAsent').value=cur;
-  fillKeep('fControl',K_control,'Todos');
   fillKeep('fSostex',K_sostex,'Todos');
   fillKeep('fModalidad',K_mod,'Todas');
 }
 function fillKeep(id,k,ph){ if(k==null)return; var el=document.getElementById(id); if(!el)return; var c=el.value; fillSelect(el,uniq(r=>val(r,k),ROWS),ph); el.value=c; }
 function filtered(){
   var muni=gv('fMuni'),loc=gv('fLoc'),as=gv('fAsent'),txt=gv('fTxt').trim().toLowerCase();
-  var ctrl=gv('fControl'),sos=gv('fSostex'),mod=gv('fModalidad');
+  var sos=gv('fSostex'),mod=gv('fModalidad');
   return ROWS.filter(function(r){
     if(muni&&String(val(r,K_muni))!==muni)return false;
     if(loc&&String(val(r,K_loc))!==loc)return false;
     if(as&&String(val(r,K_asent))!==as)return false;
-    if(ctrl&&String(val(r,K_control))!==ctrl)return false;
     if(sos&&String(val(r,K_sostex))!==sos)return false;
     if(mod&&String(val(r,K_mod))!==mod)return false;
     if(txt){ var hay=(r.cct+' '+(val(r,K_nom)||'')).toLowerCase(); if(hay.indexOf(txt)<0)return false; }
@@ -292,7 +289,7 @@ function startEdit(td){
 }
 
 // ---- exportar a Excel ----
-function anyFilter(){ return !!(gv('fMuni')||gv('fLoc')||gv('fAsent')||gv('fControl')||gv('fSostex')||gv('fModalidad')||gv('fTxt').trim()); }
+function anyFilter(){ return !!(gv('fMuni')||gv('fLoc')||gv('fAsent')||gv('fSostex')||gv('fModalidad')||gv('fTxt').trim()); }
 function exportRows(rows,name){
   if(!rows.length){ toast('No hay filas para descargar'); return; }
   var head='<tr>'+COLS.map(c=>'<th>'+esc(c.disp)+'</th>').join('')+'<th>PLANO (PDF)</th><th>Google Maps</th></tr>';
@@ -448,7 +445,7 @@ function openCfg(){ document.getElementById('cfgUrl').value=CFG.url||''; documen
 function saveCfg(){ CFG.url=document.getElementById('cfgUrl').value.trim(); CFG.token=document.getElementById('cfgTok').value.trim()||'PRIMARIA2027'; CFG.auto=document.getElementById('cfgAuto').checked; save('tp_cfg',CFG); document.getElementById('cfgModal').classList.remove('on'); toast('Configuración guardada'); if(curCct)openFicha(curCct); }
 
 // ---- events ----
-['fMuni','fLoc','fAsent','fControl','fSostex','fModalidad'].forEach(id=>document.getElementById(id).addEventListener('change',function(){ rebuildFilters(); renderTable(); }));
+['fMuni','fLoc','fAsent','fSostex','fModalidad'].forEach(id=>document.getElementById(id).addEventListener('change',function(){ rebuildFilters(); renderTable(); }));
 document.getElementById('fTxt').addEventListener('input',renderTable);
 document.querySelector('#tbl tbody').addEventListener('click',function(e){
   var ed=e.target.closest('td.ed'); if(ed){ startEdit(ed); return; }
