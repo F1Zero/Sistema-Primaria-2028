@@ -40,6 +40,14 @@ tbody tr{cursor:pointer}
 tbody tr:hover{background:#faf5ef}
 td.nom{text-align:left;font-weight:600;color:var(--guinda);max-width:260px;white-space:normal}
 td.cct{font-family:ui-monospace,Consolas,monospace;color:#333}
+td.open{cursor:pointer}
+tbody tr:hover td.nom{text-decoration:underline}
+td.ed{cursor:text;position:relative}
+td.ed:hover{background:#faf6ee;box-shadow:inset 0 0 0 1px #e3d8c4}
+td.ed.dirty{background:#fff6df;box-shadow:inset 0 0 0 1px #e8cf93}
+td.ed input.tin{width:100%;box-sizing:border-box;border:1px solid var(--dorado);border-radius:5px;padding:3px 4px;font:inherit;text-align:center;background:#fff;outline:none}
+td.estr input.tin{text-align:left;font-size:11px}
+td.gxg input.tin{font-family:ui-monospace,Consolas,monospace;font-size:11.5px}
 .pill{display:inline-block;padding:1px 8px;border-radius:12px;font-size:11px;font-weight:700}
 .pill.m{background:#e3ecfb;color:#1b4fa0}.pill.v{background:#fde9df;color:#a1521f}
 .empty{padding:40px;text-align:center;color:var(--muted)}
@@ -108,6 +116,9 @@ td.cct{font-family:ui-monospace,Consolas,monospace;color:#333}
   <div class="fld"><label>Municipio</label><select id="fMuni"></select></div>
   <div class="fld"><label>Localidad</label><select id="fLoc"></select></div>
   <div class="fld"><label>Asentamiento</label><select id="fAsent"></select></div>
+  <div class="fld"><label>Control</label><select id="fControl"></select></div>
+  <div class="fld"><label>Sostenimiento</label><select id="fSostex"></select></div>
+  <div class="fld"><label>Modalidad</label><select id="fModalidad"></select></div>
   <div class="fld"><label>Buscar (CCT / nombre)</label><input id="fTxt" placeholder="Escribe para buscar…"></div>
   <button class="btn" id="btnDlFilt" style="display:none">⬇ Descargar filtrados</button>
   <div class="count"><b id="cNum">0</b> escuelas</div>
@@ -155,6 +166,7 @@ var FILTERS=COLS.filter(c=>c.grp==='FILTER');
 var MAIN=COLS.filter(c=>c.grp==='MAIN');
 var CARD=COLS.filter(c=>c.grp==='CARD');
 var K_cct=gi('cct'), K_turno=gi('turno'), K_nom=gi('NOMBRECT'), K_muni=gi('Municipio'), K_loc=gi('Localidad'), K_asent=gi('Asentamiento');
+var K_control=gi('CONTROL'), K_sostex=gi('SOSTEX2'), K_mod=gi('MODALIDAD');
 // bloque de matrícula por grado (se muestra como tabla horizontal en la ficha; cols 34-84)
 var GRADES=[
  {g:'1°', co:'Cohorte Localidad Nacidos 2021', L:['1A','1B','1C','1D','1E','1F','1G'], al:'1 Alum', gp:'1 Gpos'},
@@ -202,13 +214,21 @@ function rebuildFilters(){
   var cur=document.getElementById('fAsent').value;
   fillSelect(document.getElementById('fAsent'), uniq(r=>val(r,K_asent),base2),'Todos');
   document.getElementById('fAsent').value=cur;
+  fillKeep('fControl',K_control,'Todos');
+  fillKeep('fSostex',K_sostex,'Todos');
+  fillKeep('fModalidad',K_mod,'Todas');
 }
+function fillKeep(id,k,ph){ if(k==null)return; var el=document.getElementById(id); if(!el)return; var c=el.value; fillSelect(el,uniq(r=>val(r,k),ROWS),ph); el.value=c; }
 function filtered(){
   var muni=gv('fMuni'),loc=gv('fLoc'),as=gv('fAsent'),txt=gv('fTxt').trim().toLowerCase();
+  var ctrl=gv('fControl'),sos=gv('fSostex'),mod=gv('fModalidad');
   return ROWS.filter(function(r){
     if(muni&&String(val(r,K_muni))!==muni)return false;
     if(loc&&String(val(r,K_loc))!==loc)return false;
     if(as&&String(val(r,K_asent))!==as)return false;
+    if(ctrl&&String(val(r,K_control))!==ctrl)return false;
+    if(sos&&String(val(r,K_sostex))!==sos)return false;
+    if(mod&&String(val(r,K_mod))!==mod)return false;
     if(txt){ var hay=(r.cct+' '+(val(r,K_nom)||'')).toLowerCase(); if(hay.indexOf(txt)<0)return false; }
     return true;
   });
@@ -229,11 +249,11 @@ function renderTable(){
   document.querySelector('#tbl thead').innerHTML=h1+h2;
   var tb=rows.map(function(r){
     var t=String(val(r,K_turno)); var lbl=TURNO[t]||t||''; var p=t==='1'?'m':'v';
-    var c='<td class="cct">'+esc(r.cct)+'</td><td><span class="pill '+p+'">'+esc(lbl)+'</span></td><td class="nom">'+esc(fmt(val(r,K_nom)))+'</td>';
+    var c='<td class="cct open">'+esc(r.cct)+'</td><td class="open"><span class="pill '+p+'">'+esc(lbl)+'</span></td><td class="nom open">'+esc(fmt(val(r,K_nom)))+'</td>';
     GRADES.forEach(function(G){
-      c+='<td class="gsep">'+esc(fmt(val(r,gi(G.co))))+'</td><td>'+esc(fmt(val(r,gi(G.al))))+'</td><td>'+esc(fmt(val(r,gi(G.gp))))+'</td>';
+      c+=edc(r,gi(G.co),'gsep')+edc(r,gi(G.al),'')+edc(r,gi(G.gp),'');
     });
-    c+='<td class="gsep">'+esc(fmt(val(r,K_nac2015)))+'</td><td class="gsep estr">'+esc(fmt(val(r,K_estr)))+'</td><td class="gxg">'+esc(fmt(val(r,K_gxg)))+'</td>';
+    c+=edc(r,K_nac2015,'gsep')+edc(r,K_estr,'gsep estr')+edc(r,K_gxg,'gxg');
     return '<tr data-cct="'+esc(r.cct)+'">'+c+'</tr>';
   }).join('');
   document.querySelector('#tbl tbody').innerHTML=tb;
@@ -244,9 +264,32 @@ function renderTable(){
   else bf.style.display='none';
 }
 function fmt(v){ if(v==null||v==='')return ''; return v; }
+function edc(r,k,cls){
+  if(k==null) return '<td class="'+cls+'"></td>';
+  var dirty=(OV[r.cct]&&(k in OV[r.cct]))?' dirty':'';
+  return '<td class="ed '+cls+dirty+'" data-k="'+k+'" data-cct="'+esc(r.cct)+'" title="Clic para editar">'+esc(fmt(val(r,k)))+'</td>';
+}
+function startEdit(td){
+  if(td.querySelector('input'))return;
+  var k=+td.getAttribute('data-k'), cct=td.getAttribute('data-cct'), cur=td.textContent;
+  td.innerHTML='<input class="tin" value="'+esc(cur)+'">';
+  var inp=td.querySelector('input'); inp.focus(); inp.select();
+  var done=false;
+  function finish(cancel){
+    if(done)return; done=true;
+    var raw=cancel?cur:inp.value; var v=raw===''?'':(isNum(raw)?Number(raw):raw);
+    td.textContent=(v===''?'':v);
+    if(!cancel){ setOv(cct,k,v); td.classList.add('dirty'); if(curCct===cct) openFicha(cct); }
+  }
+  inp.addEventListener('blur',function(){ finish(false); });
+  inp.addEventListener('keydown',function(ev){
+    if(ev.key==='Enter'){ ev.preventDefault(); inp.blur(); }
+    else if(ev.key==='Escape'){ finish(true); }
+  });
+}
 
 // ---- exportar a Excel ----
-function anyFilter(){ return !!(gv('fMuni')||gv('fLoc')||gv('fAsent')||gv('fTxt').trim()); }
+function anyFilter(){ return !!(gv('fMuni')||gv('fLoc')||gv('fAsent')||gv('fControl')||gv('fSostex')||gv('fModalidad')||gv('fTxt').trim()); }
 function exportRows(rows,name){
   if(!rows.length){ toast('No hay filas para descargar'); return; }
   var head='<tr>'+COLS.map(c=>'<th>'+esc(c.disp)+'</th>').join('')+'<th>PLANO (PDF)</th><th>Google Maps</th></tr>';
@@ -402,9 +445,12 @@ function openCfg(){ document.getElementById('cfgUrl').value=CFG.url||''; documen
 function saveCfg(){ CFG.url=document.getElementById('cfgUrl').value.trim(); CFG.token=document.getElementById('cfgTok').value.trim()||'PRIMARIA2027'; CFG.auto=document.getElementById('cfgAuto').checked; save('tp_cfg',CFG); document.getElementById('cfgModal').classList.remove('on'); toast('Configuración guardada'); if(curCct)openFicha(curCct); }
 
 // ---- events ----
-['fMuni','fLoc','fAsent'].forEach(id=>document.getElementById(id).addEventListener('change',function(){ rebuildFilters(); renderTable(); }));
+['fMuni','fLoc','fAsent','fControl','fSostex','fModalidad'].forEach(id=>document.getElementById(id).addEventListener('change',function(){ rebuildFilters(); renderTable(); }));
 document.getElementById('fTxt').addEventListener('input',renderTable);
-document.querySelector('#tbl tbody').addEventListener('click',function(e){ var tr=e.target.closest('tr'); if(tr)openFicha(tr.getAttribute('data-cct')); });
+document.querySelector('#tbl tbody').addEventListener('click',function(e){
+  var ed=e.target.closest('td.ed'); if(ed){ startEdit(ed); return; }
+  var op=e.target.closest('td.open'); if(op){ var tr=op.closest('tr'); if(tr)openFicha(tr.getAttribute('data-cct')); }
+});
 document.getElementById('fClose').addEventListener('click',closeFicha);
 document.getElementById('ov').addEventListener('click',closeFicha);
 document.getElementById('btnDlAll').addEventListener('click',function(){ exportRows(ROWS,'Primaria - Base completa.xls'); });
@@ -417,7 +463,7 @@ document.getElementById('cfgSave').addEventListener('click',saveCfg);
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeFicha(); document.getElementById('cfgModal').classList.remove('on'); }});
 
 // ---- init ----
-document.getElementById('hint').textContent='Base: '+DATA.n+' primarias · '+ROWS.filter(r=>r.plano).length+' con plano. Elige filtros o busca; haz clic en una escuela para ver su ficha.';
+document.getElementById('hint').textContent='Base: '+DATA.n+' primarias · '+ROWS.filter(r=>r.plano).length+' con plano. Filtra o busca · clic en CCT / Turno / Escuela para abrir la ficha · clic en una celda de datos para editarla.';
 rebuildFilters(); renderTable(); markBadge();
 </script>
 </body>
