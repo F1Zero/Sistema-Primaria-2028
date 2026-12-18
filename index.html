@@ -171,16 +171,16 @@ var K_cct=gi('cct'), K_turno=gi('turno'), K_nom=gi('NOMBRECT'), K_muni=gi('Munic
 var K_control=gi('CONTROL'), K_sostex=gi('SOSTEX2'), K_mod=gi('MODALIDAD');
 // bloque de matrícula por grado (se muestra como tabla horizontal en la ficha; cols 34-84)
 var GRADES=[
- {g:'1°', co:'Cohorte Localidad Nacidos 2021', L:['1A','1B','1C','1D','1E','1F','1G'], al:'1 Alum', gp:'1 Gpos'},
- {g:'2°', co:'Cohorte Localidad Nacidos 2020', L:['2A','2B','2C','2D','2E','2F','2G'], al:'2 Alum', gp:'2 Gpos'},
- {g:'3°', co:'Cohorte Localidad Nacidos 2019', L:['3A','3B','3C','3D','3E','3F','3G'], al:'3 Alum', gp:'3 Gpos'},
- {g:'4°', co:'Cohorte Localidad Nacidos 2018', L:['4A','4B','4C','4D'], al:'4 Alum', gp:'4 Gpos'},
- {g:'5°', co:'Cohorte Localidad Nacidos 2017', L:['5A','5B','5C','5D'], al:'5 Alum', gp:'5 Gpos'},
- {g:'6°', co:'Cohorte Localidad Nacidos 2016', L:['6A','6B','6C','6D'], al:'6 Alum', gp:'6 Gpos'}
+ {g:'1°', co:'Cohorte Localidad Nacidos 2020', L:['1A','1B','1C','1D','1E','1F','1G'], al:'1 Alum', gp:'1 Gpos'},
+ {g:'2°', co:'Cohorte Localidad Nacidos 2019', L:['2A','2B','2C','2D','2E','2F','2G'], al:'2 Alum', gp:'2 Gpos'},
+ {g:'3°', co:'Cohorte Localidad Nacidos 2018', L:['3A','3B','3C','3D','3E','3F','3G'], al:'3 Alum', gp:'3 Gpos'},
+ {g:'4°', co:'Cohorte Localidad Nacidos 2017', L:['4A','4B','4C','4D'], al:'4 Alum', gp:'4 Gpos'},
+ {g:'5°', co:'Cohorte Localidad Nacidos 2016', L:['5A','5B','5C','5D'], al:'5 Alum', gp:'5 Gpos'},
+ {g:'6°', co:'Cohorte Localidad Nacidos 2015', L:['6A','6B','6C','6D'], al:'6 Alum', gp:'6 Gpos'}
 ];
 var GRADE_IDX={}; // posiciones en COLS incluidas en el bloque (para excluirlas de la ficha genérica)
 GRADES.forEach(function(G){ [G.co,G.al,G.gp].concat(G.L).forEach(function(n){ var k=gi(n); if(k!=null) GRADE_IDX[k]=1; }); });
-var K_nac2015=gi('Cohorte Localidad Nacidos 2015'), K_estr=gi('Estructura recomendada 2027'), K_gxg=gi('Grupos x grado');
+var K_meta=gi('Cohorte Localidad Nacidos 2021'), K_estr=gi('Estructura recomendada 2027'), K_gxg=gi('Grupos x grado');
 
 // ---- overrides / cfg ----
 var BAKED_URL='https://script.google.com/macros/s/AKfycbz3NeGl3lA9srMYjX-lOmoJaD7xybDjIhLdc2t_idqaWlwo1Sy_6KCEs3Kr4HH5YDcn7A/exec';
@@ -242,7 +242,7 @@ function renderTable(){
   // encabezado agrupado por grado (dos filas)
   var h1='<tr><th rowspan="2">CCT</th><th rowspan="2">Turno</th><th rowspan="2" class="hnom">Escuela</th>'+
     GRADES.map(function(G){return '<th colspan="3" class="gsep">'+G.g+'</th>';}).join('')+
-    '<th rowspan="2" class="gsep">Nac.<br>2015</th>'+
+    '<th rowspan="2" class="gsep" title="Meta de preinscripciones — Nacidos 2021">Meta<br>preinscr.</th>'+
     '<th colspan="2" class="gsep">Estructura 2027</th></tr>';
   var h2='<tr>'+GRADES.map(function(){return '<th class="gsep">Nac</th><th>Alum</th><th>Gpos</th>';}).join('')+
     '<th class="gsep">Tipo</th><th>Grupos</th></tr>';
@@ -253,7 +253,7 @@ function renderTable(){
     GRADES.forEach(function(G){
       c+=edc(r,gi(G.co),'gsep')+edc(r,gi(G.al),'')+edc(r,gi(G.gp),'');
     });
-    c+=edc(r,K_nac2015,'gsep')+edc(r,K_estr,'gsep estr')+edc(r,K_gxg,'gxg');
+    c+=edc(r,K_meta,'gsep')+edc(r,K_estr,'gsep estr')+edc(r,K_gxg,'gxg');
     return '<tr data-cct="'+esc(r.cct)+'">'+c+'</tr>';
   }).join('');
   document.querySelector('#tbl tbody').innerHTML=tb;
