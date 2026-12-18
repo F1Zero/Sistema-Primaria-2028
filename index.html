@@ -242,7 +242,7 @@ function renderTable(){
   // encabezado agrupado por grado (dos filas)
   var h1='<tr><th rowspan="2">CCT</th><th rowspan="2">Turno</th><th rowspan="2" class="hnom">Escuela</th>'+
     GRADES.map(function(G){return '<th colspan="3" class="gsep">'+G.g+'</th>';}).join('')+
-    '<th rowspan="2" class="gsep" title="Meta de preinscripciones — Nacidos 2021">Meta<br>preinscr.</th>'+
+    '<th rowspan="2" class="gsep" title="Meta de preinscripciones — Nacidos 2021">Meta preinscr.<br>Nac. 2021</th>'+
     '<th colspan="2" class="gsep">Estructura 2027</th></tr>';
   var h2='<tr>'+GRADES.map(function(){return '<th class="gsep">Nac</th><th>Alum</th><th>Gpos</th>';}).join('')+
     '<th class="gsep">Tipo</th><th>Grupos</th></tr>';
