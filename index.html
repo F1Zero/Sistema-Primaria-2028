@@ -95,6 +95,20 @@ td.gxg input.tin{font-family:ui-monospace,Consolas,monospace;font-size:11.5px}
 .mbox .f{margin-bottom:10px}
 .mbox label{font-size:12px}
 .row2{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.btn.lite{background:#fff;color:var(--guinda);border:1px solid var(--line)}
+.btn.lite:hover{background:#f7eef2}
+.manbox{background:#fff;border-radius:12px;width:min(680px,94vw);max-height:88vh;display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,.3);overflow:hidden}
+.manhead{background:var(--guinda);color:#fff;padding:13px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.manhead h3{margin:0;font-size:15px}
+.manhead .x{background:transparent;border:0;color:#fff;font-size:24px;cursor:pointer;line-height:1}
+.manbody{padding:14px 22px;overflow:auto}
+.manbody h4{color:var(--guinda);margin:16px 0 5px;font-size:13.5px;border-bottom:1px solid var(--line);padding-bottom:3px}
+.manbody h4:first-child{margin-top:0}
+.manbody p{margin:4px 0;font-size:12.5px;line-height:1.5;color:#333}
+.manbody ul{margin:4px 0;padding-left:18px}
+.manbody li{font-size:12.5px;line-height:1.5;color:#333;margin:2px 0}
+.manbody .k{background:#f0e6d8;color:#6b4f1d;border-radius:4px;padding:0 6px;font-weight:600;font-size:11.5px}
+.manbody .tag{background:var(--guinda);color:#fff;border-radius:4px;padding:1px 6px;font-size:11px;font-weight:600;white-space:nowrap}
 .hintbar{font-size:11.5px;color:var(--muted);padding:3px 14px 0}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:9px;font-size:13px;z-index:90;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
@@ -110,6 +124,7 @@ td.gxg input.tin{font-family:ui-monospace,Consolas,monospace;font-size:11.5px}
   <button class="btn ghost" id="btnDlAll">⬇ Descargar todo</button>
   <button class="btn ghost" id="btnReload">↻ Actualizar</button>
   <button class="btn" id="btnSave">☁ Guardar</button>
+  <button class="btn ghost" id="btnMan" title="Manual de uso">📖 Manual</button>
   <button class="btn ghost" id="btnCfg">⚙</button>
 </div>
 
@@ -122,6 +137,7 @@ td.gxg input.tin{font-family:ui-monospace,Consolas,monospace;font-size:11.5px}
     <div class="fld"><label>Modalidad</label><select id="fModalidad"></select></div>
     <div class="fld"><label>Buscar (CCT / nombre)</label><input id="fTxt" placeholder="Escribe para buscar…"></div>
   </div>
+  <button class="btn lite" id="btnClear" title="Quitar todos los filtros y la búsqueda">🧹 Limpiar</button>
   <button class="btn" id="btnDlFilt" style="display:none">⬇ Descargar filtrados</button>
   <div class="count"><b id="cNum">0</b> escuelas</div>
 </div>
@@ -153,6 +169,61 @@ td.gxg input.tin{font-family:ui-monospace,Consolas,monospace;font-size:11.5px}
     <div class="f"><label>Token</label><input id="cfgTok" placeholder="PRIMARIA2027"></div>
     <div class="f"><label style="display:flex;align-items:center;gap:7px;font-weight:600"><input type="checkbox" id="cfgAuto" style="width:auto">Guardar automáticamente al editar</label></div>
     <div class="row2"><button class="btn ghost" style="color:var(--guinda);border-color:var(--line)" id="cfgCancel">Cancelar</button><button class="btn" id="cfgSave">Guardar</button></div>
+  </div>
+</div>
+
+<!-- Manual de uso -->
+<div class="modal" id="manModal">
+  <div class="manbox">
+    <div class="manhead"><h3>📖 Manual de uso — Sistema de Revisión de Primarias</h3><button class="x" id="manClose" title="Cerrar">&times;</button></div>
+    <div class="manbody">
+      <h4>¿Qué es este sistema?</h4>
+      <p>Herramienta para <b>revisar la capacidad y la propuesta de estructura 2027-2028</b> de las escuelas primarias de Yucatán (SEGEY · Estudios Territoriales). Permite filtrar, consultar la ficha de cada escuela, <b>editar datos</b> y guardarlos en un Google Sheet compartido.</p>
+
+      <h4>🔎 Filtros y búsqueda</h4>
+      <ul>
+        <li><b>Municipio → Localidad → Asentamiento:</b> se acotan entre sí (al elegir municipio, la localidad muestra solo las de ese municipio, y así).</li>
+        <li><b>Sostenimiento</b> (Estatal / Federalizado) y <b>Modalidad</b> (General / Indígena).</li>
+        <li><b>Buscar:</b> escribe el <b>CCT</b> o el <b>nombre</b> de la escuela.</li>
+        <li><span class="k">🧹 Limpiar</span> quita todos los filtros y la búsqueda para empezar de nuevo.</li>
+        <li>El contador <b>“N escuelas”</b> indica cuántas cumplen los filtros activos.</li>
+      </ul>
+
+      <h4>📊 La tabla principal</h4>
+      <p>Cada fila es una escuela. Las columnas están <b>agrupadas por grado (1° a 6°)</b>, y bajo cada grado:</p>
+      <ul>
+        <li><b>Nac.</b> = nacidos en la localidad del año que le corresponde a ese grado (1°=2020, 2°=2019 … 6°=2015). Es la población en edad de cursarlo.</li>
+        <li><b>Alum</b> = alumnos inscritos · <b>Gpos</b> = grupos.</li>
+        <li><b>Meta preinscr. · Nac. 2021:</b> nacidos 2021, la meta de preinscripciones (aún no ingresan).</li>
+        <li><b>Estructura 2027:</b> <b>Tipo</b> (Completa, Tridocente, Bidocente, Unitaria…) y <b>Grupos</b> propuestos por grado (ej. <span class="k">1+1+2+1+1+1</span>).</li>
+      </ul>
+
+      <h4>✏️ Editar datos en la tabla</h4>
+      <ul>
+        <li><b>Clic en una celda de datos</b> (Nac, Alum, Gpos, Meta, Tipo o Grupos) para editarla.</li>
+        <li><span class="k">Enter</span> confirma · <span class="k">Esc</span> cancela.</li>
+        <li>La celda modificada queda con <b>borde dorado</b> y arriba aparece <b>“✎ N con cambios”</b>.</li>
+      </ul>
+
+      <h4>🏫 Ficha de la escuela</h4>
+      <p><b>Clic en el CCT, el Turno o el nombre</b> de la escuela abre su ficha, con:</p>
+      <ul>
+        <li><b>Street View</b> del frente de la escuela, y botones <span class="tag">📍 Google Maps</span> <span class="tag">🧭 360°</span> <span class="tag">📐 Ver plano</span>.</li>
+        <li><b>Matrícula por grado y grupo</b> (A–G) y el resto de datos, todos editables (incluye <b>Anotaciones</b>).</li>
+      </ul>
+
+      <h4>🔘 Botones de la barra superior</h4>
+      <ul>
+        <li><span class="tag">⬇ Descargar todo</span> exporta la base completa a Excel · <span class="tag">⬇ Descargar filtrados</span> aparece al filtrar y exporta solo lo mostrado.</li>
+        <li><span class="tag">☁ Guardar</span> envía tus cambios al Google Sheet.</li>
+        <li><span class="tag">↻ Actualizar</span> trae los datos más recientes del Google Sheet (útil si varias personas editan).</li>
+        <li><span class="tag">⚙</span> Configuración: URL del Apps Script, token y la opción de <b>guardar automáticamente al editar</b>.</li>
+      </ul>
+
+      <h4>💾 Guardado compartido</h4>
+      <p>Los cambios se almacenan en un <b>Google Sheet</b> vía Apps Script. Varias personas pueden revisar y editar; con <span class="tag">↻ Actualizar</span> cada quien ve lo último. Mientras no se guarde, los cambios quedan en tu navegador (no se pierden al recargar).</p>
+    </div>
+    <div class="row2" style="padding:10px 18px;border-top:1px solid var(--line)"><button class="btn" id="manOk">Entendido</button></div>
   </div>
 </div>
 
@@ -460,7 +531,21 @@ document.getElementById('btnReload').addEventListener('click',actualizar);
 document.getElementById('btnCfg').addEventListener('click',openCfg);
 document.getElementById('cfgCancel').addEventListener('click',()=>document.getElementById('cfgModal').classList.remove('on'));
 document.getElementById('cfgSave').addEventListener('click',saveCfg);
-document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeFicha(); document.getElementById('cfgModal').classList.remove('on'); }});
+// limpiar filtros
+function clearFilters(){
+  ['fMuni','fLoc','fAsent','fSostex','fModalidad'].forEach(function(id){ var e=document.getElementById(id); if(e)e.value=''; });
+  document.getElementById('fTxt').value='';
+  rebuildFilters(); renderTable(); toast('🧹 Filtros limpiados');
+}
+document.getElementById('btnClear').addEventListener('click',clearFilters);
+// manual
+function openMan(){ document.getElementById('manModal').classList.add('on'); }
+function closeMan(){ document.getElementById('manModal').classList.remove('on'); }
+document.getElementById('btnMan').addEventListener('click',openMan);
+document.getElementById('manClose').addEventListener('click',closeMan);
+document.getElementById('manOk').addEventListener('click',closeMan);
+document.getElementById('manModal').addEventListener('click',function(e){ if(e.target===this) closeMan(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeFicha(); closeMan(); document.getElementById('cfgModal').classList.remove('on'); }});
 
 // ---- init ----
 document.getElementById('hint').textContent='Base: '+DATA.n+' primarias · '+ROWS.filter(r=>r.plano).length+' con plano. Filtra o busca · clic en CCT / Turno / Escuela para abrir la ficha · clic en una celda de datos para editarla.';
