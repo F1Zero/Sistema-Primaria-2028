@@ -345,14 +345,25 @@ function edc(r,k,cls){
 function startEdit(td){
   if(td.querySelector('input'))return;
   var k=+td.getAttribute('data-k'), cct=td.getAttribute('data-cct'), cur=td.textContent;
+  var r=ROWS.find(function(x){return x.cct===cct;});
   td.innerHTML='<input class="tin" value="'+esc(cur)+'">';
   var inp=td.querySelector('input'); inp.focus(); inp.select();
   var done=false;
   function finish(cancel){
     if(done)return; done=true;
-    var raw=cancel?cur:inp.value; var v=raw===''?'':(isNum(raw)?Number(raw):raw);
+    if(cancel){ td.textContent=cur; return; }
+    var raw=inp.value;
+    if(String(raw)===String(cur)){ td.textContent=cur; return; }   // no se cambió nada → no resaltar
+    var v=raw===''?'':(isNum(raw)?Number(raw):raw);
+    var orig=r?r.v[k]:null;
     td.textContent=(v===''?'':v);
-    if(!cancel){ setOv(cct,k,v); td.classList.add('dirty'); if(curCct===cct) openFicha(cct); }
+    if(orig!=null && String(v)===String(orig)){                    // volvió al valor original → quita cambio y resaltado
+      if(OV[cct]){ delete OV[cct][k]; if(!Object.keys(OV[cct]).length) delete OV[cct]; save('tp_ov',OV); markBadge(); if(CFG.auto) queueSave(); }
+      td.classList.remove('dirty');
+    } else {                                                        // cambio real → guarda y resalta
+      setOv(cct,k,v); td.classList.add('dirty');
+    }
+    if(curCct===cct) openFicha(cct);
   }
   inp.addEventListener('blur',function(){ finish(false); });
   inp.addEventListener('keydown',function(ev){
@@ -537,7 +548,9 @@ document.getElementById('cfgSave').addEventListener('click',saveCfg);
 function clearFilters(){
   ['fMuni','fLoc','fAsent','fSostex','fModalidad'].forEach(function(id){ var e=document.getElementById(id); if(e)e.value=''; });
   document.getElementById('fTxt').value='';
-  rebuildFilters(); renderTable(); toast('🧹 Filtros limpiados');
+  OV={}; save('tp_ov',OV); markBadge();        // quita resaltados / cambios locales sin guardar
+  rebuildFilters(); renderTable();
+  toast('🧹 Filtros y resaltados limpiados');
 }
 document.getElementById('btnClear').addEventListener('click',clearFilters);
 // manual
