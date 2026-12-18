@@ -9,7 +9,9 @@
 *{box-sizing:border-box}
 html,body{margin:0}
 body{font-family:'Segoe UI',system-ui,Arial,sans-serif;color:var(--ink);background:var(--bg)}
-.topbar{position:sticky;top:0;z-index:30;background:var(--guinda);color:#fff;display:flex;align-items:center;gap:12px;padding:8px 14px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.topbar{position:sticky;top:0;z-index:30;background:var(--guinda);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:8px 14px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.count-top{font-size:12px;color:#f2d9a6;white-space:nowrap;padding:0 2px}
+.count-top b{color:#fff;font-size:15px}
 .brand{display:flex;flex-direction:column;line-height:1.05}
 .brand b{font-size:15px;letter-spacing:.3px}
 .brand span{font-size:11px;color:#f2d9a6}
@@ -125,6 +127,8 @@ td.gxg input.tin{font-family:ui-monospace,Consolas,monospace;font-size:11.5px}
   <button class="btn ghost" id="btnReload">↻ Actualizar</button>
   <button class="btn" id="btnSave">☁ Guardar</button>
   <button class="btn ghost" id="btnMan" title="Manual de uso">📖 Manual</button>
+  <button class="btn ghost" id="btnClear" title="Quitar todos los filtros y la búsqueda">🧹 Limpiar</button>
+  <span class="count-top"><b id="cNum">0</b> escuelas</span>
   <button class="btn ghost" id="btnCfg">⚙</button>
 </div>
 
@@ -137,9 +141,7 @@ td.gxg input.tin{font-family:ui-monospace,Consolas,monospace;font-size:11.5px}
     <div class="fld"><label>Modalidad</label><select id="fModalidad"></select></div>
     <div class="fld"><label>Buscar (CCT / nombre)</label><input id="fTxt" placeholder="Escribe para buscar…"></div>
   </div>
-  <button class="btn lite" id="btnClear" title="Quitar todos los filtros y la búsqueda">🧹 Limpiar</button>
   <button class="btn" id="btnDlFilt" style="display:none">⬇ Descargar filtrados</button>
-  <div class="count"><b id="cNum">0</b> escuelas</div>
 </div>
 <div class="hintbar" id="hint"></div>
 
